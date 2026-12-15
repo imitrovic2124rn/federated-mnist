@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "federated-mnist"
+version = "1.0.0"
+description = "IID vs. Dirichlet non-IID on MNIST with Flower FedAvg"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "flwr[simulation]==1.34.0",
+    "torch==2.9.1",
+    "torchvision==0.24.1",
+    "numpy==2.3.5",
+    "matplotlib==3.10.8",
+    "filelock>=3.20,<5",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["federated_mnist"]
+
+[tool.flwr.app]
+publisher = "fedmnist"
+
+[tool.flwr.app.components]
+serverapp = "federated_mnist.server_app:app"
+clientapp = "federated_mnist.client_app:app"
+
+[tool.flwr.app.config]
+num-server-rounds = 10
+local-epochs = 2
+learning-rate = 0.1
+num-clients = 8
+fraction-train = 0.75
+batch-size = 128
+seed = 42
+partition = "iid"
+dirichlet-alpha = 0.3
+output-dir = ""
+
+# Use CPU wheels also when the managed SuperLink installs dependencies with uv.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
